@@ -120,6 +120,14 @@ class SafiTalkInterface {
         unsigned int transmit_frame(safitalk_cmd_ctx_t &ctx);
 
         /**
+         * @brief Check whether there is an available frame to read
+         * 
+         * @return true 
+         * @return false 
+         */
+        bool frame_available();
+
+        /**
          * @brief receive a data frame from the safitalk interface
          * 
          * @param ctx safitalk receive context

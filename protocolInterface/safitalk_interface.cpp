@@ -114,7 +114,16 @@ unsigned int SafiTalkInterface::transmit_frame(safitalk_cmd_ctx_t &ctx){
     return SAFITALK_OK;
 }
 
+bool SafiTalkInterface::frame_available(){
+    return _hw_interface->rx_available();
+}
 
+/**
+ * @brief Receive Frame
+ *  _______________________________________________________________________________________________________________
+ * [OP (1 byte) | DEVICE UID (8 bytes) | SESSION UID (8 bytes) | LEN (1 byte) | DATA (LEN bytes) | CRC32 (4 bytes) ]
+ *  _______________________________________________________________________________________________________________
+ */
 unsigned int SafiTalkInterface::receive_frame(safitalk_rx_ctx_t &ctx){
 
     /* Check whether there is data to read in the hardware interface */
@@ -154,11 +163,11 @@ unsigned int SafiTalkInterface::receive_frame(safitalk_rx_ctx_t &ctx){
     memcpy(&ctx.device_uid, &safitalk_rx_frame_buffer[SAFITALK_TX_FRAME_DEVICE_UID_START_INDEX], sizeof(ctx.device_uid));
     memcpy(&ctx.session_uid, &safitalk_rx_frame_buffer[SAFITALK_TX_FRAME_SESSION_UID_START_INDEX], sizeof(ctx.session_uid));
 
+    ctx.data_len = 0;
+
     if(data_bytes > 0){
         memcpy(ctx.data, &safitalk_rx_frame_buffer[SAFITALK_TX_FRAME_DATA_START_INDEX], data_bytes);
         ctx.data_len = data_bytes;
-    }else{
-        ctx.data_len = 0;
     }
 
     return SAFITALK_OK;
