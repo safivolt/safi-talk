@@ -64,13 +64,6 @@ class AbstractHardwareInterface {
         virtual unsigned int close() = 0;
 
         /**
-        * @brief Write a byte to the receive buffer, this is used by the receive callback
-        * 
-        * @param byte 
-        */
-        virtual void write_rx_buffer(uint8_t byte){return;}
-
-        /**
          * @brief Get the default instance object
          * 
          * @return AbstractHardwareInterface* default instance of AbstractHardwareInterface

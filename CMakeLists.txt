@@ -12,7 +12,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_executable(app)
 
 add_subdirectory(hardwareInterface)
-add_subdirectory(hardwareInterface/zephyr/uart)
+add_subdirectory(hardwareInterface/linux/uart)
+add_subdirectory(ProtocolInterface)
 
 target_sources(app PRIVATE 
     main.cpp

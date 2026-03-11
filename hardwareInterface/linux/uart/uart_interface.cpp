@@ -28,7 +28,7 @@ unsigned int UnixUartInterface::open()
 
     if (!initialized) {
 
-        _uart = ::open("/dev/ttyACM0", O_RDWR | O_NOCTTY | O_NDELAY);
+        _uart = ::open("/dev/tty.usbserial-DN00918V", O_RDWR | O_NOCTTY | O_NDELAY);
 
         if (_uart == INVALID_FD_RETURN) {
             printf("ERROR opening serial port\n");
@@ -82,7 +82,7 @@ void UnixUartInterface::rx_callback()
     while (true) {
         bytesRead = ::read(_uart, &c, 1);
         if (bytesRead > 0) {
-            AbstractHardwareInterface::get_default_instance()->write_rx_buffer((uint8_t) c);
+            AbstractHardwareInterface::get_default_instance()->ioctl(&c, UNIX_HW_WRITE_BUFFER);
         }
     }
 }
@@ -107,17 +107,31 @@ void UnixUartInterface::write_rx_buffer(uint8_t byte){
     this->_rx_buffer[_rx_buffer_index++] = byte;
 }
 
+
+unsigned int UnixUartInterface::ioctl(void* data, unsigned int cmd){
+
+    switch(cmd){
+        case UNIX_HW_WRITE_BUFFER:
+            write_rx_buffer( *static_cast<uint8_t*>(data));
+            return HW_INT_OK;
+        default:
+            return HW_INT_OK;
+    };
+
+    return HW_INT_ERROR_CONFIG;
+}
+
 unsigned int UnixUartInterface::read(uint8_t* data_buffer, uint16_t data_length)
 {
 
     if(this->_rx_buffer_index == 0) {
         printf("Rx buffer empty\n");
-        return HW_INT_ERROR_READ;
+        return 0;
     }
 
     if(data_length < this->_rx_buffer_index) {
         printf("buffer size too small, provided %d bytes, available data %d bytes\n", data_length, this->_rx_buffer_index);
-        return HW_INT_ERROR_READ;
+        return 0;
     }
 
    memset(data_buffer, 0, data_length);
