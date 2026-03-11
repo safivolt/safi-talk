@@ -9,6 +9,10 @@
 
 #define  UART_BUFFER_MAX_SIZE 256
 
+enum unix_hw_interface_config : unsigned int {
+    UNIX_HW_WRITE_BUFFER,
+};
+
 class UnixUartInterface : public AbstractHardwareInterface {
 
 private:
@@ -35,9 +39,13 @@ private:
      */
     void clear_buffer();
 
-protected:
+    /**
+    * @brief Write a byte to the receive buffer, this is used by the receive callback
+    * 
+    * @param byte 
+    */
+    void write_rx_buffer(uint8_t byte);
     
-
 public:
 
     /**
@@ -70,6 +78,14 @@ public:
     unsigned int read(uint8_t* data_buffer, uint16_t data_length) override;
 
     /**
+     * @brief Pass configuration information to your hardware interface
+     * 
+     * @param data configuration data
+     * @param cmd config_type
+     */
+    unsigned int ioctl(void* data, unsigned int cmd) override;
+
+    /**
      * @brief Check if data is available to read
      * 
      * @return true 
@@ -88,14 +104,6 @@ public:
      * Callback executed when a new byte is received
     */
     static void rx_callback();
-
-   /**
-    * @brief Write a byte to the receive buffer, this is used by the receive callback
-    * 
-    * @param byte 
-    */
-    void write_rx_buffer(uint8_t byte) override;
-
 
 };
 

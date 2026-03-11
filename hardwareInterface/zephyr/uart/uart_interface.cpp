@@ -53,12 +53,12 @@ unsigned int ZephyrUartInterface::read(uint8_t *data_buffer, uint16_t data_lengt
 
     if(this->rx_buffer_index == 0) {
         LOG_ERR("Rx buffer empty");
-        return PHY_ERROR_READ;
+        return 0;
     }
 
     if(data_length < this->rx_buffer_index) {
         LOG_ERR("buffer size too small, provided %d bytes, available data %d bytes", data_length, this->rx_buffer_index);
-        return PHY_ERROR_READ;
+        return 0;
     }
 
    memset(data_buffer, 0, data_length);
