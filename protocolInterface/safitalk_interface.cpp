@@ -7,6 +7,8 @@
 #include <unistd.h>
 #endif
 
+#include <stdio.h>
+
 #include <safitalk_interface.h>
 #include <uart_interface.h>
 
@@ -207,8 +209,11 @@ uint64_t SafiTalkInterface::generate_uid(){
 #ifdef __ZEPHYR__
 
     /* Zephyr hardware entropy */
-    if (sys_rand_get(&value, sizeof(value)) == 0)
+    value = sys_rand64_get();
+
+    if(value != 0){
         return value;
+    }
 
     return xorshift64();
 
