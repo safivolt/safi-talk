@@ -14,12 +14,9 @@
 
 int UnixUartInterface::_uart = INVALID_FD_RETURN;
 
-UnixUartInterface::UnixUartInterface()
+UnixUartInterface::UnixUartInterface(const char* serial)
 {
-    /**
-     * @brief [TODO] pass the port name as a parameter
-     * 
-     */
+    strcpy(this->_serial_port, serial);
 }
 
 unsigned int UnixUartInterface::open()
@@ -28,7 +25,7 @@ unsigned int UnixUartInterface::open()
 
     if (!initialized) {
 
-        _uart = ::open("/dev/tty.usbserial-DN00918V", O_RDWR | O_NOCTTY | O_NDELAY);
+        _uart = ::open(this->_serial_port, O_RDWR | O_NOCTTY | O_NDELAY);
 
         if (_uart == INVALID_FD_RETURN) {
             printf("ERROR opening serial port\n");
@@ -147,6 +144,6 @@ unsigned int UnixUartInterface::close(){
 
 AbstractHardwareInterface* AbstractHardwareInterface::get_default_instance()
 {
-    static UnixUartInterface hardware_interface;
+    static UnixUartInterface hardware_interface("/dev/tty.usbserial-DN00918V");
     return &hardware_interface;
 }

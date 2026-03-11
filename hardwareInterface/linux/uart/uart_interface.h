@@ -25,6 +25,11 @@ private:
     bool _port_is_open;
 
     /**
+     * @brief Linux serial port
+     */
+    char _serial_port[50];
+
+    /**
      * @brief Buffer to store the received bytes
      */
     uint8_t _rx_buffer[UART_BUFFER_MAX_SIZE];
@@ -51,7 +56,7 @@ public:
     /**
     * Default constructor
     */
-    UnixUartInterface();
+    UnixUartInterface(const char* serial);
 
     /**
      * @brief Open the UART connection

@@ -10,7 +10,7 @@
 #define UART_BUFFER_MAX_SIZE 256
 
 
-class ZephyrUartInterface  : public AbstructHardwareInterface {
+class ZephyrUartInterface  : public AbstractHardwareInterface {
 
     private:
 
