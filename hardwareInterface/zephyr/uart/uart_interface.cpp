@@ -14,7 +14,7 @@ unsigned int ZephyrUartInterface::open() {
 
     if (!device_is_ready(this->uart_device)) {
         LOG_ERR("UART device not found!");
-        return PHY_ERROR_OPEN;
+        return HW_INT_ERROR_OPEN;
     } 
 
     /* configure interrupt and callback to receive data */
@@ -28,12 +28,12 @@ unsigned int ZephyrUartInterface::open() {
         } else {
             LOG_ERR("Error setting UART callback: %d\n", ret);
         }
-        return PHY_ERROR_OPEN;
+        return HW_INT_ERROR_OPEN;
     }
 
     uart_irq_rx_enable( this->uart_device);
 
-    return PHY_OK;
+    return HW_INT_OK;
 }
 
 
@@ -83,12 +83,12 @@ unsigned int ZephyrUartInterface::close() {
     uart_irq_rx_disable(this->uart_device);
     uart_irq_callback_user_data_set(this->uart_device, NULL, NULL);
 
-    return 0;
+    return HW_INT_OK;
 }
 
 void ZephyrUartInterface::serial_cb(const struct device *dev, void *user_data) {
 
-    Uart* self = static_cast<Uart*>(user_data);
+    ZephyrUartInterface* self = static_cast<ZephyrUartInterface*>(user_data);
 
     uint8_t recv_char;
 
@@ -107,10 +107,4 @@ void ZephyrUartInterface::serial_cb(const struct device *dev, void *user_data) {
             LOG_WRN("RX buffer overflow, character discarded");
         }
     }
-}
-
-AbstractHardwareInterface* AbstractHardwareInterface::get_default_instance()
-{
-    static ZephyrUartInterface zephyr_uart_interface;
-    return &zephyr_uart_interface;
 }
