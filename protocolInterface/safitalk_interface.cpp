@@ -81,7 +81,8 @@ unsigned int SafiTalkInterface::transmit_frame(safitalk_cmd_ctx_t &ctx){
     }
 
     uint8_t tx_frame[SAFITALK_CMD_BYTES + data_bytes];
-    ctx.session_uid = generate_uid();
+
+    if(ctx.session_uid == 0) ctx.session_uid = generate_uid();
 
     tx_frame[SAFITALK_TX_FRAME_OP_INDEX] = ctx.command;
     memcpy(&tx_frame[SAFITALK_TX_FRAME_DEVICE_UID_START_INDEX], &ctx.device_uid, sizeof(ctx.device_uid));
