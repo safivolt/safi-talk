@@ -141,9 +141,3 @@ unsigned int UnixUartInterface::close(){
 
     return HW_INT_OK;
 }
-
-AbstractHardwareInterface* AbstractHardwareInterface::get_default_instance()
-{
-    static UnixUartInterface hardware_interface("/dev/tty.usbserial-DN00918V");
-    return &hardware_interface;
-}

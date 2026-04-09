@@ -66,6 +66,9 @@ typedef struct safitalk_rx_ctx {
     uint8_t data_len;
 }safitalk_rx_ctx_t;
 
+/**
+ * @brief Safitalk interface class
+ */
 class SafiTalkInterface {
 
     private:
