@@ -53,6 +53,7 @@ typedef struct safitalk_cmd_ctx{
     uint64_t device_uid;
     uint64_t session_uid;
     safitalk_tx_callback tx_cb;
+    uint8_t tx_len;
 }safitalk_cmd_ctx_t;
 
 /**

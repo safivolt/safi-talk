@@ -113,6 +113,8 @@ unsigned int SafiTalkInterface::transmit_frame(safitalk_cmd_ctx_t &ctx){
     if(ret == 0){
         return SAFITALK_ERROR_TRANSMIT;
     }
+
+    ctx.tx_len = sizeof(tx_frame);
      
     return SAFITALK_OK;
 }
