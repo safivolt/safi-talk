@@ -8,6 +8,7 @@
 #include <termios.h>        //Used for UART
 #include <thread>
 #include <cassert>
+#include <cstring>
 
 
 #define INVALID_FD_RETURN   -1

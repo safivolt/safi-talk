@@ -5,6 +5,7 @@
 #if defined(__linux__) || defined(__APPLE__)
 #include <fcntl.h>
 #include <unistd.h>
+#include <cstring>
 #endif
 
 #include <stdio.h>
