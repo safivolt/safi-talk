@@ -7,8 +7,8 @@
  * @brief Safitalk charging types
  */
 typedef enum safitalk_charge_type {
-    CHARGE_TYPE_TIME,
-    CHARGE_TYPE_KWH,
+    SAFITALK_CHARGE_TYPE_TIME,
+    SAFITALK_CHARGE_TYPE_KWH,
 }safitalk_charge_type_t;
 
 /**
