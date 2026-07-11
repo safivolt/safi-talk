@@ -1,6 +1,6 @@
 #include <data_interface.h>
 #include <string.h>
-
+#include <stdio.h>
 DataInterface::DataInterface(){
 
 }
@@ -19,6 +19,8 @@ unsigned int DataInterface::create_charge_start_packet(safitalk_start_charge_cmd
     memcpy(&packet.data[(sizeof(cmd.type) + sizeof(cmd.duration_ms))], &cmd.kwh, sizeof(cmd.kwh));
 
     packet.len = sizeof(cmd.type) + sizeof(cmd.duration_ms) + sizeof(cmd.kwh);
+
+    printf("Created charge start packet, type %d, duration %llu ms, kwh %d\n", cmd.type, cmd.duration_ms, cmd.kwh );
     
     return SAFITALK_DATA_OK;
 }
@@ -30,6 +32,8 @@ unsigned int DataInterface::parse_charge_start_packet(safitalk_data_packet_t pac
     memcpy(&cmd.type, packet.data, sizeof(cmd.type));
     memcpy(&cmd.duration_ms, &packet.data[1], sizeof(cmd.duration_ms));
     memcpy(&cmd.kwh, &packet.data[(sizeof(cmd.type) + sizeof(cmd.duration_ms))], sizeof(cmd.kwh));
+
+    printf("Parsed charge start packet, type %d, duration %llu ms, kwh %d\n", cmd.type, cmd.duration_ms, cmd.kwh );
 
     return SAFITALK_DATA_OK;
 }
