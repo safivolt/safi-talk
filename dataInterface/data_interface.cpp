@@ -16,7 +16,7 @@ unsigned int DataInterface::create_charge_start_packet(safitalk_start_charge_cmd
 
     memcpy(packet.data, &cmd.type, sizeof(cmd.type));
     memcpy(&packet.data[1], &cmd.duration_ms, sizeof(cmd.duration_ms));
-    memcpy(&packet.data[(sizeof(cmd.type) + sizeof(cmd.duration_ms))], &cmd.kwh, sizeof(cmd.duration_ms));
+    memcpy(&packet.data[(sizeof(cmd.type) + sizeof(cmd.duration_ms))], &cmd.kwh, sizeof(cmd.kwh));
 
     packet.len = sizeof(cmd.type) + sizeof(cmd.duration_ms) + sizeof(cmd.kwh);
     
