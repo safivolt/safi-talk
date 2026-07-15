@@ -104,10 +104,10 @@ unsigned int SafiTalkInterface::transmit_frame(safitalk_cmd_ctx_t &ctx){
 
     memcpy(&tx_frame[SAFITALK_TX_FRAME_DATA_START_INDEX + data_bytes], &crc, sizeof(crc));
 
-    for(int i = 0; i < sizeof(tx_frame); i++){
-        printf("%02X ", tx_frame[i]);
-    }
-    printf("\n");
+    // for(int i = 0; i < sizeof(tx_frame); i++){
+    //     printf("%02X ", tx_frame[i]);
+    // }
+    // printf("\n");
 
     unsigned int ret = _hw_interface->write(tx_frame, sizeof(tx_frame));
 
