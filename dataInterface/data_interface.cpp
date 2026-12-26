@@ -35,12 +35,15 @@ unsigned int DataInterface::create_charge_start_packet(safitalk_start_charge_cmd
     /* Clear the packet buffer */
     memset(packet.data, 0, 256);
 
-    memcpy(packet.data, &cmd.type, sizeof(uint8_t));
-    memcpy(&packet.data[1], &cmd.duration_ms, sizeof(cmd.duration_ms));
-    memcpy(&packet.data[(sizeof(uint8_t) + sizeof(cmd.duration_ms))], &cmd.kwh, sizeof(cmd.kwh));
+    uint8_t *p = packet.data;
 
-    packet.len = sizeof(uint8_t) + sizeof(cmd.duration_ms) + sizeof(cmd.kwh);
-    
+    /* The charge type is sent as a single byte, regardless of the enum size */
+    append_field(p, static_cast<uint8_t>(cmd.type));
+    append_field(p, cmd.duration_ms);
+    append_field(p, cmd.kwh);
+
+    packet.len = p - packet.data;
+
     return SAFITALK_DATA_OK;
 }
 
@@ -49,9 +52,19 @@ unsigned int DataInterface::parse_charge_start_packet(safitalk_data_packet_t pac
     
     memset(&cmd, 0, sizeof(cmd));
 
-    memcpy(&cmd.type, packet.data, sizeof(uint8_t));
-    memcpy(&cmd.duration_ms, &packet.data[1], sizeof(cmd.duration_ms));
-    memcpy(&cmd.kwh, &packet.data[(sizeof(uint8_t) + sizeof(cmd.duration_ms))], sizeof(cmd.kwh));
+    const uint8_t *p   = packet.data;
+    const uint8_t *end = packet.data + packet.len;
+
+    uint8_t type = 0;
+
+    if (!extract_field(p, end, type) ||
+        !extract_field(p, end, cmd.duration_ms) ||
+        !extract_field(p, end, cmd.kwh))
+    {
+        return SAFITALK_DATA_INVALID_LENGTH;
+    }
+
+    cmd.type = static_cast<safitalk_charge_type_t>(type);
 
     return SAFITALK_DATA_OK;
 }

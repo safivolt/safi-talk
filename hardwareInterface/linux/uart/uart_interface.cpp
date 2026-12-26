@@ -35,13 +35,32 @@ unsigned int UnixUartInterface::open()
 
         struct termios options;
 
-        tcgetattr(_uart, &options);
-        options.c_cflag = B115200 | CS8 | CLOCAL | CREAD;         //<Set baud rate, enable receiver
-        options.c_iflag = IGNPAR;
-        options.c_oflag = 0;
-        options.c_lflag = 0;
+        if (tcgetattr(_uart, &options) != 0) {
+            printf("ERROR reading serial port settings\n");
+            ::close(_uart);
+            _uart = INVALID_FD_RETURN;
+            return HW_INT_ERROR_OPEN;
+        }
+
+        /* Raw 8N1, no flow control */
+        cfmakeraw(&options);
+        options.c_iflag = 0;
+        options.c_cflag &= ~(PARENB | PARODD | CSTOPB | CSIZE | CRTSCTS);
+        options.c_cflag |= CS8 | CLOCAL | CREAD;
+
+        /* The speed must be set with these calls: since glibc 2.42 the Bxxx constants are plain
+           numbers, combining them into c_cflag sets unrelated bits such as PARENB */
+        cfsetispeed(&options, B9600);
+        cfsetospeed(&options, B9600);
+
         tcflush(_uart, TCIFLUSH);
-        tcsetattr(_uart, TCSANOW, &options);
+
+        if (tcsetattr(_uart, TCSANOW, &options) != 0) {
+            printf("ERROR configuring serial port\n");
+            ::close(_uart);
+            _uart = INVALID_FD_RETURN;
+            return HW_INT_ERROR_OPEN;
+        }
 
         std::thread rx_recv_cb(rx_callback);
 
@@ -76,7 +95,7 @@ void UnixUartInterface::rx_callback()
     if (_uart == INVALID_FD_RETURN) {
         return;
     }
-
+    
     while (true) {
         bytesRead = ::read(_uart, &c, 1);
         if (bytesRead > 0) {
@@ -97,7 +116,6 @@ unsigned int UnixUartInterface::write(uint8_t* data_buffer, uint16_t data_length
     }
 
     bytes_written = ::write(_uart, data_buffer, data_length);
-
     return bytes_written;
 }
 
@@ -121,6 +139,7 @@ unsigned int UnixUartInterface::ioctl(void* data, unsigned int cmd){
 
 unsigned int UnixUartInterface::read(uint8_t* data_buffer, uint16_t data_length)
 {
+    unsigned int ret = 0;
 
     if(this->_rx_buffer_index == 0) {
         printf("Rx buffer empty\n");
@@ -132,10 +151,13 @@ unsigned int UnixUartInterface::read(uint8_t* data_buffer, uint16_t data_length)
         return 0;
     }
 
-   memset(data_buffer, 0, data_length);
-   memcpy( (char *) data_buffer,  (char *) this->_rx_buffer, this->_rx_buffer_index);
+    memset(data_buffer, 0, data_length);
+    memcpy( (char *) data_buffer,  (char *) this->_rx_buffer, this->_rx_buffer_index);
+    ret = this->_rx_buffer_index;
 
-    return this->_rx_buffer_index;
+    clear_buffer();
+
+    return ret;
 }
 
 unsigned int UnixUartInterface::close(){
