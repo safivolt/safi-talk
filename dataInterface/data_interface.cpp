@@ -79,7 +79,42 @@ unsigned int DataInterface::parse_charge_start_packet(safitalk_data_packet_t pac
 }
 
 /**
- * @brief heartbeat packet format
+ * @brief heartbeat command packet format (hub to controller)
+ *  [8 bytes (price per kwh)]
+ *
+ * Older hubs send no data, which is parsed with a price of 0. Add new fields at the end only
+ */
+unsigned int DataInterface::create_heartbeat_data_packet(heartbeat_data_t data, safitalk_data_packet_t &packet){
+
+    /* Clear the packet buffer */
+    memset(packet.data, 0, 256);
+
+    uint8_t *p = packet.data;
+
+    append_field(p, data.price_per_kwh);
+
+    packet.len = p - packet.data;
+
+    return SAFITALK_DATA_OK;
+}
+
+unsigned int DataInterface::parse_heartbeat_data_packet(safitalk_data_packet_t packet, heartbeat_data_t &data){
+
+    memset(&data, 0, sizeof(data));
+
+    const uint8_t *p   = packet.data;
+    const uint8_t *end = packet.data + packet.len;
+
+    /* Left out by older hubs, but not cut off halfway */
+    if (p != end && !extract_field(p, end, data.price_per_kwh)) {
+        return SAFITALK_DATA_INVALID_LENGTH;
+    }
+
+    return SAFITALK_DATA_OK;
+}
+
+/**
+ * @brief heartbeat response packet format (controller to hub)
  *  [4 x 1 byte (firmware major, minor, patch, is charging) | 10 x 4 bytes (battery and meter) | 1 byte (charging state) |
  *   4 bytes (battery serial)]
  *

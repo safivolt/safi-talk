@@ -57,5 +57,11 @@ typedef struct safitalk_heartbeat_telemetry {
  
 }safitalk_heartbeat_telemetry_t;
 
+/**
+ * @brief Data sent by the hub to the controller in the heartbeat command
+ */
+typedef struct heartbeat_data{
+    uint64_t price_per_kwh; /* Price of a kWh, multiplied by 100 like kwh and amount. 0 keeps the current price */
+}heartbeat_data_t;
 
 #endif //_SAFITALK_COMMON_H

@@ -53,7 +53,25 @@ class DataInterface {
         unsigned int parse_charge_start_packet(safitalk_data_packet_t packet, safitalk_start_charge_cmd_t &cmd);
 
         /**
-         * @brief Create a heartbeat data packet
+         * @brief Create the data packet of a heartbeat command, sent by the hub
+         * 
+         * @param data data for the controller
+         * @param packet generated data packet for the heartbeat command
+         * @return unsigned int operation error state
+         */
+        unsigned int create_heartbeat_data_packet(heartbeat_data_t data, safitalk_data_packet_t &packet);
+
+        /**
+         * @brief parse the data packet of a heartbeat command, received by the controller
+         * 
+         * @param packet received data packet. May be empty: older hubs send no data
+         * @param data parsed data, 0 for what was not sent
+         * @return unsigned int operation error state
+         */
+        unsigned int parse_heartbeat_data_packet(safitalk_data_packet_t packet, heartbeat_data_t &data);
+
+        /**
+         * @brief Create a heartbeat data packet, the controller's response to a heartbeat command
          * 
          * @param telemetry heartbeat telemetry data
          * @param packet generated data packet for heartbeat
