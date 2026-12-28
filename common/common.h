@@ -21,6 +21,16 @@ typedef struct safitalk_start_charge_cmd {
     uint64_t amount; /* Money the session was started for, multiplied by 100 like kwh. 0 if not known */
 }safitalk_start_charge_cmd_t;
 
+/**
+ * @brief Result of the current or last charging session. The values are sent to the hub:
+ *        add new ones at the end only
+ */
+typedef enum safitalk_charge_state {
+    SAFITALK_CHARGE_STATE_OK,
+    SAFITALK_CHARGE_STATE_METER_ERROR,
+    SAFITALK_CHARGE_STATE_CHARGER_ERROR,
+    SAFITALK_CHARGE_STATE_BATTERY_ERROR
+}safitalk_charge_state_t;
 
 /**
  * @brief Telemetry data exposed through the safitalk interface heartbeat command
@@ -32,6 +42,7 @@ typedef struct safitalk_heartbeat_telemetry {
     uint8_t firmware_version_minor;
     uint8_t firmware_version_patch;
     uint8_t is_charging;
+    uint8_t charging_state; /* safitalk_charge_state_t, kept until the next session starts */
     uint32_t battery_voltage_mv;
     uint32_t battery_current_ma;
     uint32_t battery_soc;
