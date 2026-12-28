@@ -18,6 +18,7 @@ typedef struct safitalk_start_charge_cmd {
     safitalk_charge_type_t type;
     uint64_t duration_ms; 
     uint64_t kwh; /* Multiply by 100 to handle the decimals, will be reconverted at the charge controller*/
+    uint64_t amount; /* Money the session was started for, multiplied by 100 like kwh. 0 if not known */
 }safitalk_start_charge_cmd_t;
 
 

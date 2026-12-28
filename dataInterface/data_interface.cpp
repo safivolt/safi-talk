@@ -28,7 +28,10 @@ DataInterface::DataInterface(){
 
 /**
  * @brief start charge packet format
- *  [1 byte (charge type) | 8 bytes (duration ms) | 8 bytes (kwh)]
+ *  [1 byte (charge type) | 8 bytes (duration ms) | 8 bytes (kwh) | 8 bytes (amount)]
+ *
+ * The amount was added later, so it is last: older firmware ignores it, and a packet from an older sender
+ * is parsed with an amount of 0
  */
 unsigned int DataInterface::create_charge_start_packet(safitalk_start_charge_cmd_t cmd, safitalk_data_packet_t &packet){
 
@@ -41,6 +44,7 @@ unsigned int DataInterface::create_charge_start_packet(safitalk_start_charge_cmd
     append_field(p, static_cast<uint8_t>(cmd.type));
     append_field(p, cmd.duration_ms);
     append_field(p, cmd.kwh);
+    append_field(p, cmd.amount);
 
     packet.len = p - packet.data;
 
@@ -61,6 +65,11 @@ unsigned int DataInterface::parse_charge_start_packet(safitalk_data_packet_t pac
         !extract_field(p, end, cmd.duration_ms) ||
         !extract_field(p, end, cmd.kwh))
     {
+        return SAFITALK_DATA_INVALID_LENGTH;
+    }
+
+    /* Left out by older senders, but not cut off halfway */
+    if (p != end && !extract_field(p, end, cmd.amount)) {
         return SAFITALK_DATA_INVALID_LENGTH;
     }
 
