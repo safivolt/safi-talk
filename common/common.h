@@ -49,6 +49,7 @@ typedef struct safitalk_heartbeat_telemetry {
     uint32_t battery_soh;
     uint32_t battery_cell_temp_c;
     uint32_t battery_env_temp_c;
+    uint32_t battery_serial; /* Shown in hex, 8 digits. 0 until a battery has been connected */
     uint32_t meter_voltage_mv;
     uint32_t meter_current_ma;
     uint32_t meter_kwh;

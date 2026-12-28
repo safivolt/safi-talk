@@ -80,10 +80,12 @@ unsigned int DataInterface::parse_charge_start_packet(safitalk_data_packet_t pac
 
 /**
  * @brief heartbeat packet format
- *  [4 x 1 byte (firmware major, minor, patch, is charging) | 10 x 4 bytes (battery and meter) | 1 byte (charging state)]
+ *  [4 x 1 byte (firmware major, minor, patch, is charging) | 10 x 4 bytes (battery and meter) | 1 byte (charging state) |
+ *   4 bytes (battery serial)]
  *
- * The charging state was added later, so it is last: older hubs ignore it, and a packet from an older
- * charger is parsed with SAFITALK_CHARGE_STATE_OK
+ * The charging state and then the battery serial were added later, so they are last: older hubs ignore
+ * them, and a packet from an older charger is parsed with SAFITALK_CHARGE_STATE_OK and a serial of 0.
+ * Add new fields at the end only
  */
 unsigned int DataInterface::create_heartbeat_packet(safitalk_heartbeat_telemetry_t telemetry, safitalk_data_packet_t &packet){
 
@@ -110,6 +112,7 @@ unsigned int DataInterface::create_heartbeat_packet(safitalk_heartbeat_telemetry
     append_field(p, telemetry.meter_kwh);
     append_field(p, telemetry.meter_power_factor);
     append_field(p, telemetry.charging_state);
+    append_field(p, telemetry.battery_serial);
 
     packet.len = p - packet.data;
 
@@ -144,6 +147,10 @@ unsigned int DataInterface::parse_heartbeat_packet(safitalk_data_packet_t packet
 
     /* Left out by older chargers */
     if (p != end && !extract_field(p, end, telemetry.charging_state)) {
+        return SAFITALK_DATA_INVALID_LENGTH;
+    }
+
+    if (p != end && !extract_field(p, end, telemetry.battery_serial)) {
         return SAFITALK_DATA_INVALID_LENGTH;
     }
 
